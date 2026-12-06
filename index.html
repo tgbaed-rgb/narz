@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PitchVPN — Футбольный VPN</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #07130c;
+      --pitch-1: #0b2214;
+      --pitch-2: #0e2a19;
+      --card: rgba(13, 33, 21, 0.88);
+      --border: rgba(74, 222, 128, 0.22);
+      --green: #22c55e;
+      --green-bright: #4ade80;
+      --gold: #facc15;
+      --text: #f0fdf4;
+      --muted: #94b8a1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 16px 96px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          var(--pitch-1) 0px,
+          var(--pitch-1) 48px,
+          var(--pitch-2) 48px,
+          var(--pitch-2) 96px
+        );
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Разметка поля на фоне */
+    .pitch-lines {
+      position: fixed;
+      inset: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pitch-lines::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .pitch-lines::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+    }
+
+    /* Номера на футболках на заднем фоне: 2 4 5 2 17 28 */
+    .jersey-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      font-weight: 900;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.045);
+      user-select: none;
+    }
+    .jersey-bg span {
+      position: absolute;
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(34, 197, 94, 0.08);
+    }
+    .n1 { top: 4%; left: 6%; font-size: 92px; transform: rotate(-12deg); }
+    .n2 { top: 14%; right: 8%; font-size: 86px; transform: rotate(10deg); }
+    .n3 { top: 36%; left: 10%; font-size: 98px; transform: rotate(-6deg); }
+    .n4 { top: 48%; right: 6%; font-size: 88px; transform: rotate(14deg); }
+    .n5 { bottom: 24%; left: 5%; font-size: 96px; transform: rotate(-10deg); }
+    .n6 { bottom: 14%; right: 7%; font-size: 94px; transform: rotate(8deg); }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .logo {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green-bright);
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .big-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+    .sub-item span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+    .sub-item strong { color: var(--text); font-size: 14px; }
+
+    /* Кнопки в виде футбольных мячей */
+    .ball-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #1e293b;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        inset 0 -4px 8px rgba(0, 0, 0, 0.25),
+        inset 0 3px 6px rgba(255, 255, 255, 0.9),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+      background:
+        radial-gradient(circle at 18% 50%, #111827 0 7px, transparent 8px),
+        radial-gradient(circle at 82% 50%, #111827 0 7px, transparent 8px),
+        radial-gradient(circle at 50% 12%, #111827 0 6px, transparent 7px),
+        radial-gradient(circle at 50% 88%, #111827 0 6px, transparent 7px),
+        linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      transition: transform 0.12s ease;
+    }
+    .ball-btn:active { transform: scale(0.97); }
+    .ball-btn .ball-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #111827;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    /* Тарифы */
+    .plan-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .plan-card.featured {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.16);
+    }
+    .plan-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    .plan-name { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .plan-price { font-size: 22px; font-weight: 800; color: var(--green-bright); margin-bottom: 8px; }
+    .plan-list { margin: 0 0 14px; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    /* Профиль */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span { color: var(--muted); }
+    .progress-wrap {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 34%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      border-radius: 999px;
+    }
+
+    /* Чат поддержки (без упоминания ИИ) */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-bottom: 8px;
+    }
+    .msg {
+      max-width: 84%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .msg.agent {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-wrap {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chat-input-wrap input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 12, 0.9);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .chat-send-ball {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #1e293b;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Нижнее меню */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(6, 17, 11, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 12px;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 100%);
+      border: 2px solid #1e293b;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nav-btn.active { color: var(--green-bright); }
+    .nav-btn.active .nav-ball {
+      transform: translateY(-3px) scale(1.08);
+      border-color: var(--green-bright);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="pitch-lines"></div>
+
+  <!-- Твои игровые номера на заднем фоне -->
+  <div class="jersey-bg" aria-hidden="true">
+    <span class="n1">2</span>
+    <span class="n2">4</span>
+    <span class="n3">5</span>
+    <span class="n4">2</span>
+    <span class="n5">17</span>
+    <span class="n6">28</span>
+  </div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="logo">⚽ PitchVPN</div>
+      <div class="status-pill">● Линия открыта</div>
+    </div>
+
+    <!-- 1. ГЛАВНЫЙ ЭКРАН -->
+    <section id="screen-home" class="screen active">
+      <div class="card">
+        <div class="card-label">Текущий баланс</div>
+        <div class="big-val" id="home-balance">450 ₽</div>
+        <div class="sub-row">
+          <div class="sub-item">
+            <span>Подписка</span>
+            <strong id="home-plan">Стандарт</strong>
+          </div>
+          <div class="sub-item">
+            <span>Осталось</span>
+            <strong id="home-days">19 дней</strong>
+          </div>
+          <div class="sub-item">
+            <span>Трафик</span>
+            <strong id="home-gb">34 / 100 ГБ</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Быстрый старт</div>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--muted);">
+          Сервер готов к игре: пинг 24 мс, защита активна. Получи ключ подключения в один клик.
+        </p>
+        <button class="ball-btn" onclick="sendOrder('Стандарт (текущий)')">
+          <span class="ball-icon">⚽</span>
+          <span>Получить ключ подключения</span>
+        </button>
+      </div>
+
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:14px;">Нужна помощь с настройкой?</div>
+          <div style="font-size:12px; color:var(--muted);">Оператор на связи прямо в разделе «Поддержка»</div>
+        </div>
+        <button class="chat-send-ball" onclick="switchTab('support')" title="Открыть чат">⚽</button>
+      </div>
+    </section>
+
+    <!-- 2. ПОДПИСКА -->
+    <section id="screen-plans" class="screen">
+      <div class="plan-card">
+        <div class="plan-name">Базовый минимум</div>
+        <div class="plan-price">149 ₽ / мес</div>
+        <ul class="plan-list">
+          <li>1 устройство одновременно</li>
+          <li>50 ГБ трафика на высокой скорости</li>
+          <li>Базовые европейские локации</li>
+        </ul>
+        <button class="ball-btn" onclick="selectPlan('Базовый минимум', '149 ₽')">
+          <span class="ball-icon">⚽</span>
+          <span>Выбрать Базовый минимум</span>
+        </button>
+      </div>
+
+      <div class="plan-card featured">
+        <div class="plan-badge">Хит сезона</div>
+        <div class="plan-name">Стандарт</div>
+        <div class="plan-price">299 ₽ / мес</div>
+        <ul class="plan-list">
+          <li>До 3 устройств одновременно</li>
+          <li>150 ГБ трафика без падения скорости</li>
+          <li>Низкий пинг для игр и видео</li>
+        </ul>
+        <button class="ball-btn" onclick="selectPlan('Стандарт', '299 ₽')">
+          <span class="ball-icon">⚽</span>
+          <span>Выбрать Стандарт</span>
+        </button>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-name">Роскошный максимум</div>
+        <div class="plan-price">549 ₽ / мес</div>
+        <ul class="plan-list">
+          <li>До 7 устройств для всей команды</li>
+          <li>Безлимитный трафик и выделенный канал</li>
+          <li>Максимальный приоритет на всех серверах</li>
+        </ul>
+        <button class="ball-btn" onclick="selectPlan('Роскошный максимум', '549 ₽')">
+          <span class="ball-icon">⚽</span>
+          <span>Выбрать Роскошный максимум</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ЛИЧНЫЙ ПРОФИЛЬ -->
+    <section id="screen-profile" class="screen">
+      <div class="card">
+        <div class="card-label">Личный профиль игрока</div>
+        <div class="info-row">
+          <span>Баланс</span>
+          <strong id="prof-balance">450 ₽</strong>
+        </div>
+        <div class="info-row">
+          <span>Карта оплаты</span>
+          <strong>MIR •••• 4821</strong>
+        </div>
+        <div class="info-row">
+          <span>Текущая подписка</span>
+          <strong id="prof-plan" style="color: var(--green-bright);">Стандарт</strong>
+        </div>
+        <div class="info-row">
+          <span>До конца подписки</span>
+          <strong id="prof-days">19 дней</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Расход трафика за период</div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+          <span>Потрачено: <span id="prof-gb">34 ГБ</span></span>
+          <span style="color:var(--muted);">Лимит: 100 ГБ</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"></div>
+        </div>
+      </div>
+
+      <button class="ball-btn" onclick="topUpDemo()">
+        <span class="ball-icon">⚽</span>
+        <span>Пополнить баланс (+300 ₽)</span>
+      </button>
+    </section>
+
+    <!-- 4. ПОДДЕРЖКА (ОБЫЧНЫЙ ЧАТ БЕЗ УПОМИНАНИЯ ИИ) -->
+    <section id="screen-support" class="screen">
+      <div class="card" style="padding: 12px;">
+        <div class="card-label" style="margin-bottom: 10px;">Служба поддержки</div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg agent">Привет! Чем помочь по подключению, оплате или выбору подписки?</div>
+        </div>
+        <div class="chat-input-wrap">
+          <input id="chatInput" type="text" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+          <button class="chat-send-ball" onclick="sendChatMsg()" title="Отправить">⚽</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- НИЖНЕЕ МЕНЮ (ВСЕ РАЗДЕЛЫ СНИЗУ) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-ball">🏟</span>
+      <span>Главный</span>
+    </button>
+    <button class="nav-btn" data-tab="plans" onclick="switchTab('plans')">
+      <span class="nav-ball">🏆</span>
+      <span>Подписка</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="nav-ball">👕</span>
+      <span>Профиль</span>
+    </button>
+    <button class="nav-btn" data-tab="support" onclick="switchTab('support')">
+      <span class="nav-ball">💬</span>
+      <span>Поддержка</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) tg.expand();
+
+    let balance = 450;
+    let currentPlan = "Стандарт";
+
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("screen-" + tab).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    }
+
+    function updateUI() {
+      document.getElementById("home-balance").textContent = balance + " ₽";
+      document.getElementById("prof-balance").textContent = balance + " ₽";
+      document.getElementById("home-plan").textContent = currentPlan;
+      document.getElementById("prof-plan").textContent = currentPlan;
+    }
+
+    function selectPlan(name, price) {
+      currentPlan = name;
+      updateUI();
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify({ action: "plan", plan: `${name} (${price})` }));
+      } else {
+        alert(`Выбрана подписка: ${name} (${price})`);
+      }
+    }
+
+    function sendOrder(planLabel) {
+      if (tg && tg.initData) {
+        tg.sendData(JSON.stringify({ action: "key", plan: planLabel }));
+      } else {
+        alert("Ключ сформирован для подписки: " + planLabel);
+      }
+    }
+
+    function topUpDemo() {
+      balance += 300;
+      updateUI();
+    }
+
+    function addBubble(text, who) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getLocalReply(q) {
+      const s = q.toLowerCase();
+      if (s.includes("тариф") || s.includes("подписк") || s.includes("цен")) {
+        return "У нас три подписки: Базовый минимум (149 ₽), Стандарт (299 ₽) и Роскошный максимум (549 ₽). Оформить можно во вкладке «Подписка».";
+      }
+      if (s.includes("оплат") || s.includes("карт") || s.includes("баланс")) {
+        return "Оплата списывается с привязанной карты (сейчас MIR •••• 4821) или с внутреннего баланса в разделе «Профиль».";
+      }
+      if (s.includes("подключ") || s.includes("ключ") || s.includes("работа")) {
+        return "Нажми кнопку с мячом «Получить ключ подключения» на главном экране — ключ сразу придёт в чат.";
+      }
+      return "Принял вопрос! Проверил настройки аккаунта: подписка активна, сервер работает стабильно. Если нужно сменить тариф или получить ключ — напиши, подскажу.";
+    }
+
+    function sendChatMsg() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      addBubble(text, "user");
+
+      setTimeout(() => {
+        addBubble(getLocalReply(text), "agent");
+      }, 450);
+    }
+  </script>
+</body>
+</html>
