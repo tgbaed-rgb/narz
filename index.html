@@ -10,11 +10,12 @@
       --bg-dark: #07130c;
       --pitch-1: #0b2214;
       --pitch-2: #0e2a19;
-      --card: rgba(13, 33, 21, 0.88);
-      --border: rgba(74, 222, 128, 0.22);
+      --card: rgba(13, 33, 21, 0.9);
+      --border: rgba(74, 222, 128, 0.24);
       --green: #22c55e;
       --green-bright: #4ade80;
       --gold: #facc15;
+      --danger: #f87171;
       --text: #f0fdf4;
       --muted: #94b8a1;
     }
@@ -23,7 +24,7 @@
 
     body {
       margin: 0;
-      padding: 16px 16px 96px;
+      padding: 16px 16px 98px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       min-height: 100vh;
@@ -39,7 +40,6 @@
       overflow-x: hidden;
     }
 
-    /* Разметка поля на фоне */
     .pitch-lines {
       position: fixed;
       inset: 10px;
@@ -84,7 +84,6 @@
     .jersey-bg span {
       position: absolute;
       line-height: 1;
-      text-shadow: 0 0 20px rgba(34, 197, 94, 0.08);
     }
     .n1 { top: 4%; left: 6%; font-size: 92px; transform: rotate(-12deg); }
     .n2 { top: 14%; right: 8%; font-size: 86px; transform: rotate(10deg); }
@@ -104,29 +103,50 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .logo {
       font-size: 19px;
       font-weight: 800;
-      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .status-pill {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 5px 10px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
       border: 1px solid rgba(74, 222, 128, 0.35);
       color: var(--green-bright);
+      cursor: pointer;
     }
 
-    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .toast {
+      display: none;
+      margin-bottom: 12px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(20, 83, 45, 0.92);
+      border: 1px solid var(--green-bright);
+      color: #dcfce7;
+    }
+    .toast.error {
+      background: rgba(127, 29, 29, 0.92);
+      border-color: var(--danger);
+      color: #fee2e2;
+    }
+    .toast.show { display: block; }
+
+    .screen { display: none; animation: fadeIn 0.18s ease; }
     .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .card {
       background: var(--card);
@@ -162,6 +182,35 @@
     .sub-item span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 2px; }
     .sub-item strong { color: var(--text); font-size: 14px; }
 
+    /* Локации */
+    .loc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .loc-btn {
+      background: rgba(7, 19, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .loc-btn small {
+      display: block;
+      color: var(--green-bright);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .loc-btn.active {
+      border-color: var(--green-bright);
+      background: rgba(34, 197, 94, 0.16);
+    }
+
     /* Кнопки в виде футбольных мячей */
     .ball-btn {
       width: 100%;
@@ -189,6 +238,14 @@
       transition: transform 0.12s ease;
     }
     .ball-btn:active { transform: scale(0.97); }
+    .ball-btn.gold-ball {
+      background:
+        radial-gradient(circle at 18% 50%, #422006 0 7px, transparent 8px),
+        radial-gradient(circle at 82% 50%, #422006 0 7px, transparent 8px),
+        radial-gradient(circle at 50% 12%, #422006 0 6px, transparent 7px),
+        radial-gradient(circle at 50% 88%, #422006 0 6px, transparent 7px),
+        linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+    }
     .ball-btn .ball-icon {
       display: inline-flex;
       align-items: center;
@@ -241,6 +298,37 @@
     }
     .info-row:last-child { border-bottom: none; }
     .info-row span { color: var(--muted); }
+    .link-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .topup-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 12, 0.75);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.12);
+    }
     .progress-wrap {
       margin-top: 10px;
       background: rgba(255, 255, 255, 0.08);
@@ -253,14 +341,31 @@
       width: 34%;
       background: linear-gradient(90deg, var(--green), var(--gold));
       border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
-    /* Чат поддержки (без упоминания ИИ) */
+    /* Чат поддержки */
+    .quick-q {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .quick-q button {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .chat-box {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 52vh;
+      max-height: 45vh;
       overflow-y: auto;
       padding-bottom: 8px;
     }
@@ -270,6 +375,7 @@
       border-radius: 16px;
       font-size: 14px;
       line-height: 1.4;
+      white-space: pre-line;
     }
     .msg.agent {
       align-self: flex-start;
@@ -365,7 +471,6 @@
 <body>
   <div class="pitch-lines"></div>
 
-  <!-- Твои игровые номера на заднем фоне -->
   <div class="jersey-bg" aria-hidden="true">
     <span class="n1">2</span>
     <span class="n2">4</span>
@@ -378,8 +483,10 @@
   <div class="app">
     <div class="topbar">
       <div class="logo">⚽ PitchVPN</div>
-      <div class="status-pill">● Линия открыта</div>
+      <button class="status-pill" id="pingBtn" onclick="cyclePing()">● 24 мс · Онлайн</button>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <!-- 1. ГЛАВНЫЙ ЭКРАН -->
     <section id="screen-home" class="screen active">
@@ -393,32 +500,44 @@
           </div>
           <div class="sub-item">
             <span>Осталось</span>
-            <strong id="home-days">19 дней</strong>
+            <strong id="home-days">19 дн.</strong>
           </div>
           <div class="sub-item">
             <span>Трафик</span>
-            <strong id="home-gb">34 / 100 ГБ</strong>
+            <strong id="home-gb">34 / 150 ГБ</strong>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-label">Быстрый старт</div>
-        <p style="margin: 0 0 14px; font-size: 13px; color: var(--muted);">
-          Сервер готов к игре: пинг 24 мс, защита активна. Получи ключ подключения в один клик.
-        </p>
-        <button class="ball-btn" onclick="sendOrder('Стандарт (текущий)')">
+        <div class="card-label">Локация и подключение</div>
+        <div class="loc-grid" id="locGrid">
+          <button class="loc-btn active" data-loc="Нидерланды (NL)" data-ping="24 мс" onclick="selectLocation(this)">
+            🇳🇱 Амстердам <small>24 мс</small>
+          </button>
+          <button class="loc-btn" data-loc="Германия (DE)" data-ping="31 мс" onclick="selectLocation(this)">
+            🇩🇪 Франкфурт <small>31 мс</small>
+          </button>
+          <button class="loc-btn" data-loc="Финляндия (FI)" data-ping="21 мс" onclick="selectLocation(this)">
+            🇫🇮 Хельсинки <small>21 мс</small>
+          </button>
+          <button class="loc-btn" data-loc="США (US)" data-ping="108 мс" onclick="selectLocation(this)">
+            🇺🇸 Нью-Йорк <small>108 мс</small>
+          </button>
+        </div>
+
+        <button class="ball-btn" onclick="issueKey()">
           <span class="ball-icon">⚽</span>
           <span>Получить ключ подключения</span>
         </button>
       </div>
 
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
-          <div style="font-weight:700; font-size:14px;">Нужна помощь с настройкой?</div>
-          <div style="font-size:12px; color:var(--muted);">Оператор на связи прямо в разделе «Поддержка»</div>
+          <div style="font-weight:700; font-size:14px;">Нужен тариф или помощь?</div>
+          <div style="font-size:12px; color:var(--muted);">Пополни баланс, смени подписку или напиши в чат</div>
         </div>
-        <button class="chat-send-ball" onclick="switchTab('support')" title="Открыть чат">⚽</button>
+        <button class="chat-send-ball" onclick="switchTab('plans')" title="К подпискам">🏆</button>
       </div>
     </section>
 
@@ -430,11 +549,11 @@
         <ul class="plan-list">
           <li>1 устройство одновременно</li>
           <li>50 ГБ трафика на высокой скорости</li>
-          <li>Базовые европейские локации</li>
+          <li>+30 дней к текущей подписке</li>
         </ul>
-        <button class="ball-btn" onclick="selectPlan('Базовый минимум', '149 ₽')">
+        <button class="ball-btn" onclick="payPlan('Базовый минимум', 149, 50)">
           <span class="ball-icon">⚽</span>
-          <span>Выбрать Базовый минимум</span>
+          <span>Оплатить Базовый минимум (149 ₽)</span>
         </button>
       </div>
 
@@ -445,11 +564,11 @@
         <ul class="plan-list">
           <li>До 3 устройств одновременно</li>
           <li>150 ГБ трафика без падения скорости</li>
-          <li>Низкий пинг для игр и видео</li>
+          <li>+30 дней и низкий пинг</li>
         </ul>
-        <button class="ball-btn" onclick="selectPlan('Стандарт', '299 ₽')">
+        <button class="ball-btn gold-ball" onclick="payPlan('Стандарт', 299, 150)">
           <span class="ball-icon">⚽</span>
-          <span>Выбрать Стандарт</span>
+          <span>Оплатить Стандарт (299 ₽)</span>
         </button>
       </div>
 
@@ -458,12 +577,12 @@
         <div class="plan-price">549 ₽ / мес</div>
         <ul class="plan-list">
           <li>До 7 устройств для всей команды</li>
-          <li>Безлимитный трафик и выделенный канал</li>
-          <li>Максимальный приоритет на всех серверах</li>
+          <li>500 ГБ турбо-трафика и приоритет</li>
+          <li>+30 дней и максимальная скорость</li>
         </ul>
-        <button class="ball-btn" onclick="selectPlan('Роскошный максимум', '549 ₽')">
+        <button class="ball-btn" onclick="payPlan('Роскошный максимум', 549, 500)">
           <span class="ball-icon">⚽</span>
-          <span>Выбрать Роскошный максимум</span>
+          <span>Оплатить Роскошный максимум (549 ₽)</span>
         </button>
       </div>
     </section>
@@ -478,7 +597,10 @@
         </div>
         <div class="info-row">
           <span>Карта оплаты</span>
-          <strong>MIR •••• 4821</strong>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong id="prof-card">MIR •••• 4821</strong>
+            <button class="link-btn" onclick="switchCard()">Сменить</button>
+          </div>
         </div>
         <div class="info-row">
           <span>Текущая подписка</span>
@@ -486,34 +608,45 @@
         </div>
         <div class="info-row">
           <span>До конца подписки</span>
-          <strong id="prof-days">19 дней</strong>
+          <strong id="prof-days">19 дн.</strong>
         </div>
       </div>
 
       <div class="card">
         <div class="card-label">Расход трафика за период</div>
         <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
-          <span>Потрачено: <span id="prof-gb">34 ГБ</span></span>
-          <span style="color:var(--muted);">Лимит: 100 ГБ</span>
+          <span>Потрачено: <span id="prof-used">34 ГБ</span></span>
+          <span style="color:var(--muted);">Лимит: <span id="prof-limit">150 ГБ</span></span>
         </div>
         <div class="progress-wrap">
-          <div class="progress-bar"></div>
+          <div class="progress-bar" id="gbBar"></div>
         </div>
       </div>
 
-      <button class="ball-btn" onclick="topUpDemo()">
-        <span class="ball-icon">⚽</span>
-        <span>Пополнить баланс (+300 ₽)</span>
-      </button>
+      <div class="card">
+        <div class="card-label">Пополнение баланса</div>
+        <div class="topup-row" id="topupChips">
+          <button class="chip-btn" data-amt="150" onclick="pickTopup(this)">+150 ₽</button>
+          <button class="chip-btn active" data-amt="300" onclick="pickTopup(this)">+300 ₽</button>
+          <button class="chip-btn" data-amt="600" onclick="pickTopup(this)">+600 ₽</button>
+        </div>
+        <button class="ball-btn" onclick="topUpBalance()">
+          <span class="ball-icon">⚽</span>
+          <span id="topupBtnLabel">Пополнить баланс на 300 ₽</span>
+        </button>
+      </div>
     </section>
 
-    <!-- 4. ПОДДЕРЖКА (ОБЫЧНЫЙ ЧАТ БЕЗ УПОМИНАНИЯ ИИ) -->
+    <!-- 4. ПОДДЕРЖКА -->
     <section id="screen-support" class="screen">
       <div class="card" style="padding: 12px;">
-        <div class="card-label" style="margin-bottom: 10px;">Служба поддержки</div>
-        <div class="chat-box" id="chatBox">
-          <div class="msg agent">Привет! Чем помочь по подключению, оплате или выбору подписки?</div>
+        <div class="card-label" style="margin-bottom: 8px;">Служба поддержки</div>
+        <div class="quick-q">
+          <button onclick="askQuick('Какие есть подписки?')">Подписки</button>
+          <button onclick="askQuick('Как пополнить баланс и оплатить?')">Оплата и баланс</button>
+          <button onclick="askQuick('Как получить ключ подключения?')">Ключ VPN</button>
         </div>
+        <div class="chat-box" id="chatBox"></div>
         <div class="chat-input-wrap">
           <input id="chatInput" type="text" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
           <button class="chat-send-ball" onclick="sendChatMsg()" title="Отправить">⚽</button>
@@ -522,7 +655,7 @@
     </section>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ (ВСЕ РАЗДЕЛЫ СНИЗУ) -->
+  <!-- НИЖНЕЕ МЕНЮ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
       <span class="nav-ball">🏟</span>
@@ -544,10 +677,64 @@
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) tg.expand();
+    if (tg) {
+      tg.expand();
+      tg.ready();
+    }
 
-    let balance = 450;
-    let currentPlan = "Стандарт";
+    const STORAGE_KEY = "pitchvpn_state_v1";
+    const cards = ["MIR •••• 4821", "VISA •••• 9014", "СБП •••• 7730"];
+
+    const defaultState = {
+      balance: 450,
+      plan: "Стандарт",
+      daysLeft: 19,
+      usedGb: 34,
+      limitGb: 150,
+      cardIndex: 0,
+      location: "Нидерланды (NL)",
+      ping: "24 мс",
+      topupAmount: 300,
+      messages: [
+        { who: "agent", text: "Привет! Чем помочь по подписке, балансу или подключению?" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(text, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.className = "toast";
+      }, 3200);
+    }
+
+    function sendToBot(payload) {
+      if (tg && typeof tg.sendData === "function" && tg.initData) {
+        tg.sendData(JSON.stringify(payload));
+        return true;
+      }
+      return false;
+    }
 
     function switchTab(tab) {
       document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
@@ -556,57 +743,110 @@
       document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
     }
 
-    function updateUI() {
-      document.getElementById("home-balance").textContent = balance + " ₽";
-      document.getElementById("prof-balance").textContent = balance + " ₽";
-      document.getElementById("home-plan").textContent = currentPlan;
-      document.getElementById("prof-plan").textContent = currentPlan;
+    function cyclePing() {
+      const vals = ["21 мс · Онлайн", "24 мс · Онлайн", "19 мс · Турбо"];
+      const idx = vals.indexOf(document.getElementById("pingBtn").textContent.trim());
+      const next = vals[(idx + 1) % vals.length];
+      document.getElementById("pingBtn").textContent = "● " + next.replace(/^●\s*/, "");
+      showToast("Статус узлов обновлён: " + next);
     }
 
-    function selectPlan(name, price) {
-      currentPlan = name;
-      updateUI();
-      if (tg && tg.initData) {
-        tg.sendData(JSON.stringify({ action: "plan", plan: `${name} (${price})` }));
-      } else {
-        alert(`Выбрана подписка: ${name} (${price})`);
+    function selectLocation(btn) {
+      document.querySelectorAll(".loc-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.location = btn.dataset.loc;
+      state.ping = btn.dataset.ping;
+      saveState();
+      showToast(`Выбрана локация: ${state.location} (${state.ping})`);
+    }
+
+    function issueKey() {
+      saveState();
+      const sent = sendToBot({
+        action: "key",
+        plan: state.plan,
+        location: state.location,
+        balance: state.balance
+      });
+      if (!sent) {
+        showToast(`Ключ для «${state.plan}» (${state.location}) готов в боте!`);
       }
     }
 
-    function sendOrder(planLabel) {
-      if (tg && tg.initData) {
-        tg.sendData(JSON.stringify({ action: "key", plan: planLabel }));
-      } else {
-        alert("Ключ сформирован для подписки: " + planLabel);
+    function payPlan(planName, price, newLimitGb) {
+      if (state.balance < price) {
+        const need = price - state.balance;
+        state.topupAmount = Math.max(150, Math.ceil(need / 50) * 50);
+        saveState();
+        renderAll();
+        switchTab("profile");
+        showToast(`Не хватает ${need} ₽ на балансе. Выбери пополнение в Профиле.`, true);
+        return;
+      }
+
+      state.balance -= price;
+      state.plan = planName;
+      state.daysLeft += 30;
+      state.limitGb = newLimitGb;
+      state.usedGb = 0;
+      saveState();
+      renderAll();
+
+      const sent = sendToBot({
+        action: "pay_plan",
+        plan: planName,
+        price: price,
+        newBalance: state.balance,
+        daysLeft: state.daysLeft,
+        limitGb: state.limitGb,
+        location: state.location
+      });
+
+      if (!sent) {
+        showToast(`Оплачено: «${planName}» (${price} ₽). Остаток баланса: ${state.balance} ₽`);
       }
     }
 
-    function topUpDemo() {
-      balance += 300;
-      updateUI();
+    function switchCard() {
+      state.cardIndex = (state.cardIndex + 1) % cards.length;
+      saveState();
+      renderAll();
+      showToast("Карта оплаты изменена на " + cards[state.cardIndex]);
     }
 
-    function addBubble(text, who) {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = "msg " + who;
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+    function pickTopup(btn) {
+      document.querySelectorAll("#topupChips .chip-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.topupAmount = Number(btn.dataset.amt);
+      saveState();
+      renderAll();
     }
 
-    function getLocalReply(q) {
+    function topUpBalance() {
+      const amt = state.topupAmount || 300;
+      state.balance += amt;
+      saveState();
+      renderAll();
+      showToast(`Баланс пополнен на ${amt} ₽ (${cards[state.cardIndex]})`);
+    }
+
+    function getSupportReply(q) {
       const s = q.toLowerCase();
-      if (s.includes("тариф") || s.includes("подписк") || s.includes("цен")) {
-        return "У нас три подписки: Базовый минимум (149 ₽), Стандарт (299 ₽) и Роскошный максимум (549 ₽). Оформить можно во вкладке «Подписка».";
+      if (s.includes("подпис") || s.includes("тариф") || s.includes("цен")) {
+        return "Доступны три подписки во вкладке «Подписка»:\n• Базовый минимум — 149 ₽/мес (50 ГБ)\n• Стандарт — 299 ₽/мес (150 ГБ)\n• Роскошный максимум — 549 ₽/мес (500 ГБ)";
       }
-      if (s.includes("оплат") || s.includes("карт") || s.includes("баланс")) {
-        return "Оплата списывается с привязанной карты (сейчас MIR •••• 4821) или с внутреннего баланса в разделе «Профиль».";
+      if (s.includes("баланс") || s.includes("оплат") || s.includes("карт")) {
+        return `Сейчас на балансе ${state.balance} ₽, привязана ${cards[state.cardIndex]}. Пополнить счёт и сменить карту можно в разделе «Профиль».`;
       }
-      if (s.includes("подключ") || s.includes("ключ") || s.includes("работа")) {
-        return "Нажми кнопку с мячом «Получить ключ подключения» на главном экране — ключ сразу придёт в чат.";
+      if (s.includes("ключ") || s.includes("подключ") || s.includes("локац")) {
+        return `Выбери локацию на Главном экране и нажми кнопку с мячом «Получить ключ подключения» — данные отправятся в чат.`;
       }
-      return "Принял вопрос! Проверил настройки аккаунта: подписка активна, сервер работает стабильно. Если нужно сменить тариф или получить ключ — напиши, подскажу.";
+      return `Принял сообщение! Сейчас активна подписка «${state.plan}» (осталось ${state.daysLeft} дн., баланс ${state.balance} ₽). Если нужно что-то уточнить — напиши.`;
+    }
+
+    function askQuick(text) {
+      document.getElementById("chatInput").value = text;
+      sendChatMsg();
     }
 
     function sendChatMsg() {
@@ -614,12 +854,60 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      addBubble(text, "user");
 
+      state.messages.push({ who: "user", text });
+      saveState();
+      renderChat();
+
+      const replyText = getSupportReply(text);
       setTimeout(() => {
-        addBubble(getLocalReply(text), "agent");
-      }, 450);
+        state.messages.push({ who: "agent", text: replyText });
+        saveState();
+        renderChat();
+      }, 350);
     }
+
+    function renderChat() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = "";
+      state.messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = "msg " + m.who;
+        div.textContent = m.text;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAll() {
+      document.getElementById("home-balance").textContent = state.balance + " ₽";
+      document.getElementById("home-plan").textContent = state.plan;
+      document.getElementById("home-days").textContent = state.daysLeft + " дн.";
+      document.getElementById("home-gb").textContent = `${state.usedGb} / ${state.limitGb} ГБ`;
+
+      document.getElementById("prof-balance").textContent = state.balance + " ₽";
+      document.getElementById("prof-card").textContent = cards[state.cardIndex];
+      document.getElementById("prof-plan").textContent = state.plan;
+      document.getElementById("prof-days").textContent = state.daysLeft + " дн.";
+      document.getElementById("prof-used").textContent = state.usedGb + " ГБ";
+      document.getElementById("prof-limit").textContent = state.limitGb + " ГБ";
+
+      const pct = Math.min(100, Math.max(4, Math.round((state.usedGb / Math.max(1, state.limitGb)) * 100)));
+      document.getElementById("gbBar").style.width = pct + "%";
+
+      document.getElementById("topupBtnLabel").textContent = `Пополнить баланс на ${state.topupAmount} ₽`;
+      document.querySelectorAll("#topupChips .chip-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.amt) === state.topupAmount);
+      });
+
+      document.querySelectorAll(".loc-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.loc === state.location);
+      });
+
+      renderChat();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
